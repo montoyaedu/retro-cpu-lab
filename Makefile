@@ -3,7 +3,7 @@
 
 IMAGE := retro-cpu-lab:latest
 
-.PHONY: build shell clean \
+.PHONY: build shell gui-shell clean \
         logic \
         c2asm-o0 c2asm-o2 \
         asm-x86-hello boot-hello \
@@ -17,6 +17,11 @@ build:
 
 shell: build
 	docker compose run --rm lab
+
+# Shell con Xvfb + VNC gia' avviati, per vedere GUI (es. atari800) senza
+# X11 di rete verso l'host. Poi sul Mac: open vnc://localhost:5901
+gui-shell: build
+	docker compose run --rm --service-ports lab bash tools/gui-shell.sh
 
 clean:
 	docker compose down --rmi local -v 2>/dev/null || true
@@ -54,9 +59,15 @@ asm-6502-hello: build
 	docker compose run --rm lab bash -c \
 		"cd asm/6502 && cl65 -t atari -o hello.xex hello.s"
 
+# atari800 apre una vera finestra: serve un display. Usa `make gui-shell`
+# (Xvfb + VNC dentro il container) e dentro quella shell lancia:
+#   cd asm/6502 && atari800 -nobasic hello.xex
+# poi sul Mac: open vnc://localhost:5901
 atari-run: asm-6502-hello
-	docker compose run --rm lab bash -c \
-		"cd asm/6502 && atari800 -nobasic hello.xex"
+	@echo "Costruito asm/6502/hello.xex."
+	@echo "Per vederlo girare: 'make gui-shell', poi dentro la shell:"
+	@echo "  cd asm/6502 && atari800 -nobasic hello.xex"
+	@echo "e sul Mac: open vnc://localhost:5901"
 
 ## --- OS-dev toy kernel --------------------------------------------------------
 

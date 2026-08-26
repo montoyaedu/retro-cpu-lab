@@ -67,3 +67,10 @@ autosufficiente — salta pure dove ti interessa di piu' oggi.
 `docs/von-neumann-vs-harvard.md` collega la teoria (le due architetture) a
 cosa trovi concretamente nel repo (6502/8086 = Von Neumann, la CPU
 giocattolo in `src/cpu-scratch/` = Harvard deliberato, per confronto).
+
+## Vedere la finestra di atari800 (macOS)
+
+`atari800` apre una vera finestra SDL/OpenGL, che su macOS richiede XQuartz
+(Docker Desktop non condivide il socket X11 dell'host come su Linux). Tutto
+il resto del repo gira headless senza bisogno di questo passo — vedi
+`docs/x11-on-macos.md` solo se vuoi vedere l'emulatore Atari a schermo.

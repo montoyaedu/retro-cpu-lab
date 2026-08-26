@@ -20,7 +20,14 @@ _main:
         lda #<msg
         ldx #>msg
         jsr print_string
-        rts
+; Non basta un rts qui: il crt0 di cc65 per target atari, quando _main
+; ritorna, lo richiama di nuovo (non ha un vero "sistema operativo" a cui
+; tornare, essendo un .xex caricato direttamente) — risultato: lo schermo
+; si riempie stampando il messaggio all'infinito. Un ciclo infinito esplicito
+; e' il modo corretto di "finire" un programma bare-metal su questa
+; piattaforma.
+forever:
+        jmp forever
 
 ; Stampa una stringa zero-terminated puntata da A/X (byte basso/alto),
 ; usando cputc() di cc65 char per char: didatticamente piu' chiaro che

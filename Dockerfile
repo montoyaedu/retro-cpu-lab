@@ -9,6 +9,13 @@
 #  - atari800, l'emulatore dell'Atari 800XL, per testare i giochi in asm/C
 #    (non esiste come pacchetto Debian: viene compilato da sorgente qui sotto)
 #  - SDL2 dev, utile se si vuole scrivere un proprio emulatore con I/O grafico
+#  - Xvfb + x11vnc, per vedere le GUI (es. la finestra di atari800) via VNC
+#    invece che X11 di rete: piu' semplice e robusto di un X server esterno
+#    (XQuartz su macOS non supporta i context OpenGL "core profile" che
+#    Mesa richiede di default via GLX indiretto — un limite noto, non
+#    risolvibile lato client). Con Xvfb, Mesa fa tutto in locale nel
+#    container (software rendering via llvmpipe) e solo i pixel finali
+#    attraversano la rete come video VNC.
 #
 # Il container e' pensato come ambiente isolato e usa-e-getta: si monta la
 # working copy del repo e si lavora dentro, senza toccare l'host.
@@ -17,15 +24,19 @@ FROM debian:bookworm-slim
 
 ENV DEBIAN_FRONTEND=noninteractive
 
-# Il mirror CDN di deb.debian.org (Fastly) serve, su alcuni file specifici,
-# byte sbagliati/troncati in modo riproducibile via IPv6 (osservato
-# identico su reti diverse: stesso file, stessa dimensione errata) — un
-# problema del path di rete verso quell'edge, non del pacchetto in se'.
-# Forzare IPv4 lo evita. In aggiunta: niente pipelining HTTP1.1, niente
-# cache, piu' retry per-file, come rete di sicurezza ulteriore.
-RUN echo 'Acquire::ForceIPv4 "true";' > /etc/apt/apt.conf.d/99force-ipv4 \
-    && echo 'Acquire::http::No-Cache "true";' > /etc/apt/apt.conf.d/no-cache \
-    && echo 'Acquire::http::Pipeline-Depth "0";' > /etc/apt/apt.conf.d/00pipeline \
+# Il mirror "live" deb.debian.org puo' essere in mezzo a una risincronizzazione
+# (apt lo segnala lui stesso: "Mirror sync in progress?"), che si manifesta
+# con pacchetti diversi corrotti/troncati ad ogni tentativo, su IP diversi
+# della stessa CDN: non e' un problema della rete locale, e' lo stato
+# temporaneo dell'archivio. Fix robusto: usare uno snapshot immutabile di
+# snapshot.debian.org invece del mirror live (la data e' quella che
+# l'immagine base gia' referenzia in .sources, quindi esiste di sicuro).
+RUN sed -i \
+    -e 's|URIs: http://deb.debian.org/debian$|URIs: http://snapshot.debian.org/archive/debian/20260824T000000Z|' \
+    -e 's|URIs: http://deb.debian.org/debian-security$|URIs: http://snapshot.debian.org/archive/debian-security/20260824T000000Z|' \
+    /etc/apt/sources.list.d/debian.sources \
+    && echo 'Acquire::Check-Valid-Until "false";' > /etc/apt/apt.conf.d/10no-check-valid \
+    && echo 'Acquire::ForceIPv4 "true";' > /etc/apt/apt.conf.d/99force-ipv4 \
     && echo 'Acquire::Retries "5";' > /etc/apt/apt.conf.d/80retries
 
 # Il mirror deb.debian.org (via CDN Fastly) a volte serve pacchetti
@@ -56,7 +67,9 @@ RUN success=0; \
             less \
             git \
             ca-certificates \
-            python3; \
+            python3 \
+            xvfb \
+            x11vnc; \
         then success=1; break; \
         else echo "apt-get install attempt $i failed, retrying..."; sleep 5; \
         fi; \

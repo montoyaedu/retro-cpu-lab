@@ -8,6 +8,15 @@ services:
     working_dir: /work
     tty: true
     stdin_open: true
+    ports:
+      # VNC per vedere GUI dal container (es. la finestra di atari800) senza
+      # bisogno di X11 di rete verso l'host — vedi tools/gui-shell.sh e
+      # `make gui-shell`. Esposta solo su localhost.
+      - "127.0.0.1:5901:5901"
+    environment:
+      # niente scheda audio nel container: evita solo i warning ALSA,
+      # atari800 funziona comunque silenziosamente senza.
+      - SDL_AUDIODRIVER=dummy
     # qemu senza KVM va bene per questi esperimenti (boot sector, 16-bit real
     # mode); se vuoi abilitare KVM su Linux nativo, aggiungi:
     #   devices:
