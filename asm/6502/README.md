@@ -12,9 +12,10 @@ make asm-6502-hello
 make atari-run
 ```
 
-Se `hello.s` da' errori di link (`putc`/`cputs` non trovati — dipende dalla
-versione di cc65 nel container), usa la controprova in C, che compila quasi
-sempre e ti mostra comunque l'assembly generato per confronto:
+`atari800` apre una vera finestra SDL/OpenGL: dentro il container serve un
+display (X11 forwarding sull'host, o esegui `atari800` fuori dal container
+puntando al file `.xex` generato). Se preferisci una controprova via
+compilatore C (comoda anche solo per vedere l'asm generato da `cl65`):
 
 ```sh
 cl65 -t atari -o hello_c.xex hello_c.c

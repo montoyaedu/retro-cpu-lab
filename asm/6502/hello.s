@@ -12,7 +12,7 @@
 ; Commodore 64, Apple II, NES (con variante 2A03).
 
         .export _main
-        .import putc, cputs   ; helper di libreria cc65 (runtime Atari)
+        .import _cputc   ; da conio.h: stampa un carattere, arg in A (fastcall)
 
 CIOV    = $E456               ; entry point CIO del sistema operativo Atari
 
@@ -23,8 +23,8 @@ _main:
         rts
 
 ; Stampa una stringa zero-terminated puntata da A/X (byte basso/alto),
-; usando la routine putchar di cc65 char per char: didatticamente piu'
-; chiaro che chiamare CIO direttamente, anche se meno "a metallo nudo".
+; usando cputc() di cc65 char per char: didatticamente piu' chiaro che
+; chiamare CIO direttamente, anche se meno "a metallo nudo".
 print_string:
         sta ptr
         stx ptr+1
@@ -32,13 +32,17 @@ print_string:
 @loop:
         lda (ptr),y
         beq @done
-        jsr putc
+        jsr _cputc
         iny
         bne @loop
 @done:
         rts
 
-.bss
+; ptr deve stare in zero page: e' un requisito hardware dell'indirizzamento
+; indiretto indicizzato "(zp),y" del 6502, non una scelta stilistica — e'
+; l'unica modalita' di indirizzamento che lo consente, ed esiste solo per
+; indirizzi a 8 bit (0x00-0xFF).
+.zeropage
 ptr:    .res 2
 
 .rodata

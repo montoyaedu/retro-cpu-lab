@@ -17,10 +17,14 @@ FROM debian:bookworm-slim
 
 ENV DEBIAN_FRONTEND=noninteractive
 
-# Alcune reti (proxy di caching intermedi) corrompono le risposte HTTP
-# pipeline-ate di apt, causando "Hash Sum mismatch" casuali su pacchetti
-# grandi. Disabilitare il pipelining HTTP1.1 e forzare niente cache risolve.
-RUN echo 'Acquire::http::No-Cache "true";' > /etc/apt/apt.conf.d/no-cache \
+# Il mirror CDN di deb.debian.org (Fastly) serve, su alcuni file specifici,
+# byte sbagliati/troncati in modo riproducibile via IPv6 (osservato
+# identico su reti diverse: stesso file, stessa dimensione errata) — un
+# problema del path di rete verso quell'edge, non del pacchetto in se'.
+# Forzare IPv4 lo evita. In aggiunta: niente pipelining HTTP1.1, niente
+# cache, piu' retry per-file, come rete di sicurezza ulteriore.
+RUN echo 'Acquire::ForceIPv4 "true";' > /etc/apt/apt.conf.d/99force-ipv4 \
+    && echo 'Acquire::http::No-Cache "true";' > /etc/apt/apt.conf.d/no-cache \
     && echo 'Acquire::http::Pipeline-Depth "0";' > /etc/apt/apt.conf.d/00pipeline \
     && echo 'Acquire::Retries "5";' > /etc/apt/apt.conf.d/80retries
 
@@ -60,13 +64,15 @@ RUN success=0; \
     rm -rf /var/lib/apt/lists/*; \
     [ "$success" = "1" ]
 
-# atari800 non e' pacchettizzato su Debian: lo compiliamo da sorgente
-# (target sdl, e' l'emulatore Atari 8-bit, non va confuso con hatari/aranym
-# che emulano l'Atari ST a 68000, tutt'altra macchina).
+# atari800 non e' pacchettizzato su Debian: lo compiliamo da sorgente.
+# "default" autodetect SDL (che abbiamo installato con libsdl2-dev) — non
+# esiste piu' un target "sdl" a se stante nelle versioni recenti. Non va
+# confuso con hatari/aranym, che emulano l'Atari ST a 68000, tutt'altra
+# macchina.
 RUN git clone --depth 1 https://github.com/atari800/atari800.git /tmp/atari800 \
-    && cd /tmp/atari800/src \
+    && cd /tmp/atari800 \
     && ./autogen.sh \
-    && ./configure --target=sdl \
+    && ./configure --target=default \
     && make -j"$(nproc)" \
     && make install \
     && rm -rf /tmp/atari800
