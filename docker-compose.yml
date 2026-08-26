@@ -1,0 +1,14 @@
+services:
+  lab:
+    build: .
+    image: retro-cpu-lab:latest
+    container_name: retro-cpu-lab
+    volumes:
+      - .:/work
+    working_dir: /work
+    tty: true
+    stdin_open: true
+    # qemu senza KVM va bene per questi esperimenti (boot sector, 16-bit real
+    # mode); se vuoi abilitare KVM su Linux nativo, aggiungi:
+    #   devices:
+    #     - /dev/kvm

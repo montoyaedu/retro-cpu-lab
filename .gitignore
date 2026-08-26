@@ -1,0 +1,15 @@
+# binari compilati (C nativo)
+src/logic/demo
+src/emulators/*/test
+src/cpu-scratch/demo
+*.o
+*.out
+
+# artefatti di build assembly/OS-dev
+*.bin
+*.img
+*.xex
+c-to-asm/*.s
+
+# macOS
+.DS_Store
