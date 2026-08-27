@@ -8,6 +8,9 @@ suo README.
 - `src/logic/`: porte logiche da NAND, latch, adder — `make logic`
 - `src/cpu-scratch/`: CPU giocattolo Harvard sopra le porte logiche —
   `docker compose run --rm lab bash -c "make -C src/cpu-scratch run"`
+- `src/cpu-scratch-sap1/`: CPU SAP-1 costruita per step, ogni step aggiunge il
+  registro minimo che serviva — `make sap1` (parti da qui e da `docs/sap1.md`
+  se vuoi *sentire* perche' esistono MAR/IR/B/flag)
 - `c-to-asm/`: C → asm x86-64, cosa aspettarsi da `-O0`/`-O2` — `make
   c2asm-o0`, `make c2asm-o2`
 - `docs/von-neumann-vs-harvard.md`: le due architetture, dove si vedono nel

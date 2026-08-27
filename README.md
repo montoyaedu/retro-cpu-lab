@@ -25,6 +25,9 @@ cosi' non serve entrare nella shell per le prove veloci.
 ```
 src/logic/          porte logiche simulate in C (NAND -> tutto il resto)
 src/cpu-scratch/     CPU giocattolo Harvard, costruita sopra src/logic/
+src/cpu-scratch-sap1/ CPU SAP-1 (Von Neumann), costruita per step: ogni step
+                     aggiunge il registro minimo che lo step prima non aveva
+                     (vedi docs/sap1.md)
 src/emulators/
   mos6502/           emulatore 6502: alcuni opcode gia' implementati e testati
   i8086/             scheletro + roadmap (decoder da scrivere)
@@ -44,6 +47,7 @@ docs/                von Neumann vs Harvard, roadmap generale del progetto
 | `make build`            | costruisce l'immagine Docker                                    |
 | `make shell`            | shell interattiva nel container                                 |
 | `make logic`            | compila ed esegue il test delle porte logiche                   |
+| `make sap1`             | esegue la CPU SAP-1 step0 (si ferma su ADD: e' voluto)          |
 | `make c2asm-o0` / `-o2` | genera e stampa l'assembly di `c-to-asm/example.c`               |
 | `make asm-x86-hello`    | assembla `asm/x86/hello.asm` con nasm e mostra i byte macchina    |
 | `make asm-6502-hello`   | compila `asm/6502/hello.s` con cc65 (target Atari)                |

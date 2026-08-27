@@ -4,7 +4,7 @@
 IMAGE := retro-cpu-lab:latest
 
 .PHONY: build shell gui-shell clean \
-        logic \
+        logic sap1 \
         c2asm-o0 c2asm-o2 \
         asm-x86-hello boot-hello \
         asm-6502-hello atari-run \
@@ -31,6 +31,12 @@ clean:
 logic: build
 	docker compose run --rm lab bash -c \
 		"make -C src/logic run"
+
+## --- CPU SAP-1 (arrivare alla necessita' dei registri, un passo alla volta) --
+
+sap1: build
+	docker compose run --rm lab bash -c \
+		"make -C src/cpu-scratch-sap1 run"
 
 ## --- C -> assembly -----------------------------------------------------------
 

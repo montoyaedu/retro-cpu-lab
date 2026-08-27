@@ -2,6 +2,7 @@
 src/logic/demo
 src/emulators/*/test
 src/cpu-scratch/demo
+src/cpu-scratch-sap1/demo
 *.o
 *.out
 
