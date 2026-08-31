@@ -23,15 +23,18 @@ suo README.
 - `asm/x86/`: hello world in nasm, modalita' reale 16 bit — `make
   asm-x86-hello`
 
-## 3. Emulatori da costruire (scheletri gia' presenti, opcode da riempire)
+## 3. Emulatori da costruire un opcode alla volta
 
-- `src/emulators/mos6502/`: gia' esegue LDA/STA/TAX/INX/ADC/JMP/BNE/BRK —
+- `src/emulators/mos6502/`: gia' esegue LDA/LDX/STA/TAX/INX/DEX/CLC/ADC/
+  JMP/BNE/BRK —
   aggiungi CMP, i branch mancanti (BEQ/BCC/BCS/...), le altre modalita' di
   indirizzamento (`zp,X`, `abs,X`, `(zp),Y`...), poi prova a far girare
   l'output di `cl65` da `asm/6502/hello.s` dentro il tuo stesso emulatore
   invece che in `atari800`.
-- `src/emulators/i8086/`: solo stato macchina + roadmap in `cpu.h`. Prossimo
-  passo: un decoder minimo abbastanza da eseguire `asm/x86/hello.asm`.
+- `src/emulators/i8086/`: esegue il sottoinsieme usato dal primo laboratorio
+  comparativo (`MOV AL/CX,imm`, `ADD AL,imm`, `DEC CX`, `JNZ`,
+  `MOV moffs8,AL`, `HLT`). Prossimo passo: aggiungere solo gli opcode richiesti
+  dal laboratorio successivo, poi arrivare a `asm/x86/hello.asm`.
 - `src/emulators/i4004/`: solo stato macchina + roadmap in `cpu.h`. Il piu'
   primitivo e istruttivo: 4 bit, 3 livelli di stack hardware, niente di
   comodo.

@@ -30,7 +30,7 @@ src/cpu-scratch-sap1/ CPU SAP-1 (Von Neumann), costruita per step: ogni step
                      (vedi docs/sap1.md)
 src/emulators/
   mos6502/           emulatore 6502: alcuni opcode gia' implementati e testati
-  i8086/             scheletro + roadmap (decoder da scrivere)
+  i8086/             emulatore 8086: primo sottoinsieme eseguibile e testato
   i4004/             scheletro + roadmap (decoder da scrivere)
 c-to-asm/            C -> asm x86-64, cosa aspettarsi da gcc a -O0/-O2
 asm/6502/            hello world in ca65, target Atari 8-bit
@@ -51,14 +51,16 @@ docs/                von Neumann vs Harvard, roadmap generale del progetto
 | `make c2asm-o0` / `-o2` | genera e stampa l'assembly di `c-to-asm/example.c`               |
 | `make asm-x86-hello`    | assembla `asm/x86/hello.asm` con nasm e mostra i byte macchina    |
 | `make asm-6502-hello`   | compila `asm/6502/hello.s` con cc65 (target Atari)                |
+| `make compare-asm-01`   | esegue lo stesso programma su 6502 e 8086 simulati                |
 | `make atari-run`        | esegue il .xex risultante in `atari800`                          |
 | `make boot-hello` / `make osdev-run` | assembla e avvia il bootloader in qemu               |
 
-Per la CPU giocattolo (Harvard) e l'emulatore 6502, dentro `make shell`:
+Per le CPU giocattolo e gli emulatori, dentro `make shell`:
 
 ```sh
 make -C src/cpu-scratch run
 make -C src/emulators/mos6502 run
+make -C src/emulators/i8086 run
 ```
 
 ## Da dove iniziare
@@ -71,6 +73,11 @@ autosufficiente — salta pure dove ti interessa di piu' oggi.
 `docs/von-neumann-vs-harvard.md` collega la teoria (le due architetture) a
 cosa trovi concretamente nel repo (6502/8086 = Von Neumann, la CPU
 giocattolo in `src/cpu-scratch/` = Harvard deliberato, per confronto).
+
+Per riprendere l'assembly confrontando due CPU, inizia da
+`labs/asm-compare/01-repeated-addition/worksheet.md`: prima compila la traccia
+su carta, poi `make compare-asm-01` assembla i sorgenti reali e li esegue nei
+due simulatori.
 
 ## Vedere la finestra di atari800 (macOS)
 

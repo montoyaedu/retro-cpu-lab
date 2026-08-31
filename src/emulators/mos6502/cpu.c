@@ -54,6 +54,12 @@ int cpu6502_step(cpu6502_t *cpu) {
         return 2;
     }
 
+    case 0xA2: { /* LDX #imm */
+        cpu->x = fetch8(cpu);
+        set_zn(cpu, cpu->x);
+        return 2;
+    }
+
     case 0xA5: { /* LDA zp */
         uint8_t addr = fetch8(cpu);
         cpu->a = cpu->mem[addr];
@@ -78,6 +84,16 @@ int cpu6502_step(cpu6502_t *cpu) {
         return 2;
     }
 
+    case 0xCA: { /* DEX */
+        cpu->x = (uint8_t)(cpu->x - 1);
+        set_zn(cpu, cpu->x);
+        return 2;
+    }
+
+    case 0x18: /* CLC */
+        cpu->p.flags.c = 0;
+        return 2;
+
     case 0x69: { /* ADC #imm — niente decimal mode, solo binario */
         uint8_t v = fetch8(cpu);
         uint16_t result = (uint16_t)cpu->a + v + cpu->p.flags.c;
@@ -98,9 +114,11 @@ int cpu6502_step(cpu6502_t *cpu) {
     case 0xD0: { /* BNE rel */
         int8_t offset = (int8_t)fetch8(cpu);
         if (!cpu->p.flags.z) {
+            uint16_t old_pc = cpu->pc;
             cpu->pc = (uint16_t)(cpu->pc + offset);
+            return ((old_pc ^ cpu->pc) & 0xFF00) ? 4 : 3;
         }
-        return 2; /* nella realta' +1 se il branch scatta, +2 se cambia pagina */
+        return 2;
     }
 
     case 0x00: /* BRK — qui lo trattiamo come "stop", niente vettore IRQ */

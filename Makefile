@@ -8,6 +8,7 @@ IMAGE := retro-cpu-lab:latest
         c2asm-o0 c2asm-o2 \
         asm-x86-hello boot-hello \
         asm-6502-hello atari-run \
+        compare-asm-01 \
         osdev-run
 
 ## --- ciclo di vita del container -------------------------------------------
@@ -74,6 +75,12 @@ atari-run: asm-6502-hello
 	@echo "Per vederlo girare: 'make gui-shell', poi dentro la shell:"
 	@echo "  cd asm/6502 && atari800 -nobasic hello.xex"
 	@echo "e sul Mac: open vnc://localhost:5901"
+
+## --- stesso programma su 6502 e 8086 ---------------------------------------
+
+compare-asm-01: build
+	docker compose run --rm lab bash -c \
+		"make -C labs/asm-compare/01-repeated-addition run"
 
 ## --- OS-dev toy kernel --------------------------------------------------------
 

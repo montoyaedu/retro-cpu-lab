@@ -1,8 +1,18 @@
-# Emulatore 8086/8088 — stato: solo scheletro
+# Emulatore 8086/8088 — primo sottoinsieme eseguibile
 
-`cpu.h` contiene lo stato macchina (registri, segmenti, memoria da 1 MB) e la
-roadmap commentata. Manca ancora `cpu.c` con il decoder: e' il prossimo
-esercizio.
+Il decoder esegue per ora soltanto gli opcode necessari al primo laboratorio
+comparativo con il 6502:
+
+- `MOV AL, imm8`
+- `MOV CX, imm16`
+- `ADD AL, imm8`
+- `DEC CX`
+- `JNZ rel8`
+- `MOV moffs8, AL`
+- `HLT`
+
+Esegui il test con `make run`. L'obiettivo non e' coprire subito l'intero 8086,
+ma aggiungere istruzioni quando un programma reale ne manifesta la necessita'.
 
 Perche' l'8086/8088 e non un altro x86: e' il processore dell'IBM PC
 originale e (8088, bus dati a 8 bit invece di 16) del primo IBM PC 5150 — il

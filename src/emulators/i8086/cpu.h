@@ -1,18 +1,19 @@
 /*
- * cpu.h — scheletro (solo dichiarazioni + note) per un emulatore 8086/8088.
+ * cpu.h — stato e interfaccia del primo sottoinsieme 8086/8088 eseguibile.
  *
  * L'8086 e' molto piu' complesso del 6502: registri a 16 bit con alias a 8
  * bit (AX = AH:AL), segmentazione (CS:IP, DS, ES, SS), un set di istruzioni
- * con codifica a lunghezza variabile (1-6 byte, con prefissi, ModRM, SIB-like
- * displacement). Non tentare di implementarlo tutto in un colpo solo: parti
- * da un sottoinsieme minimo che basti a eseguire `asm/x86/hello.asm`.
+ * con codifica a lunghezza variabile (1-6 byte, con prefissi, ModRM e
+ * displacement; il SIB arrivera' solo con il 386). Non tentare di
+ * implementarlo tutto in un colpo solo: il decoder qui presente nasce dal
+ * programma minimo in `labs/asm-compare/01-repeated-addition/`.
  *
  * Roadmap suggerita:
  *   1. Registri + memoria (1 MB indirizzabile: 20 bit via segmento:offset,
  *      indirizzo fisico = segmento*16 + offset — e' la parte concettualmente
  *      piu' "aliena" rispetto al 6502: stesso indirizzo fisico raggiungibile
  *      da piu' coppie segmento:offset diverse).
- *   2. Un decoder minimo: MOV reg,imm16 (0xB8-0xBF), MOV reg,reg (0x89/0x8B
+ *   2. Estendere il decoder: MOV reg,imm16 (0xB8-0xBF), MOV reg,reg (0x89/0x8B
  *      con ModRM), ADD/SUB/CMP reg,reg, JMP rel8 (0xEB), Jcc rel8, INT
  *      (giusto abbastanza per intercettare INT 0x10 e stampare a console
  *      invece di emulare davvero un adattatore video).
@@ -53,8 +54,19 @@ typedef struct {
 
     uint16_t flags; /* CF, ZF, SF, OF, ... impacchettati come sull'hardware */
 
+    int halted;
+
     uint8_t mem[MEM_SIZE];
 } cpu8086_t;
+
+enum {
+    CPU8086_CF = 0x0001,
+    CPU8086_PF = 0x0004,
+    CPU8086_AF = 0x0010,
+    CPU8086_ZF = 0x0040,
+    CPU8086_SF = 0x0080,
+    CPU8086_OF = 0x0800,
+};
 
 void cpu8086_reset(cpu8086_t *cpu);
 void cpu8086_load(cpu8086_t *cpu, uint32_t phys_addr, const uint8_t *data, size_t len);
@@ -64,8 +76,8 @@ static inline uint32_t seg_to_phys(uint16_t segment, uint16_t offset) {
     return (uint32_t)(((uint32_t)segment << 4) + offset) & 0xFFFFF;
 }
 
-/* Da implementare: fetch/decode/execute di una istruzione a CS:IP.
- * Ritorna il numero di byte consumati, o -1 se l'opcode non e' gestito. */
+/* Fetch/decode/execute del sottoinsieme documentato nel README.
+ * Ritorna il numero di byte dell'istruzione, o -1 se l'opcode non e' gestito. */
 int cpu8086_step(cpu8086_t *cpu);
 
 #endif /* CPU8086_H */
