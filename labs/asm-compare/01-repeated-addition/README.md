@@ -8,6 +8,9 @@ C del repository.
 Prima dell'esecuzione completa `worksheet.md` su carta.
 Apri `solution.md` soltanto dopo aver calcolato indirizzi e byte: contiene la
 tabella di confronto completa e la derivazione dei due salti relativi.
+`reading-the-code.md` e' invece il commentario: spiega mnemonici, punteggiatura,
+nomi dei registri, opcode binari e quanto ciascuna scelta favorisca davvero
+l'elettronica sottostante.
 
 ## Esecuzione in Docker
 
